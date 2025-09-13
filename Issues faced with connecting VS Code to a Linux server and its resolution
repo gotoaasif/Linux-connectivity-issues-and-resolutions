@@ -1,0 +1,36 @@
+Issue: 
+  You have already created a ssh key pair using Mobaxterm. 
+  You have saved the public key on the Google Cloud VM instance. You save the private key in the default ppk format and connect successfully from the Mobaxterm console session.
+  You are trying to now connect using VSCode. The same key path, when entered into the C:\Users\asif7\ssh\config file does not work!
+
+Reason:
+  VSCode (and several others) cannot use .ppk files. It needs .pem format private key files.
+
+Additional notes on public key file formats from Gemini:
+  The difference between .pem and .ppk keys is their format. They both serve the same purpose of providing a secure, passwordless method for authentication, but they are designed to be used by different SSH clients.
+.pem (Privacy-Enhanced Mail): This is a universal, open-standard format for cryptographic keys and certificates. It's used by OpenSSH, the default SSH client on Linux, macOS, and in tools like Git BASH, Windows Subsystem for Linux (WSL), and VS Code's Remote-SSH extension. A .pem key is a plain-text file.
+
+.ppk (PuTTY Private Key): This is a proprietary format used exclusively by the PuTTY suite of tools, which is a popular SSH client for Windows. PuTTY requires keys in this specific format and cannot use .pem files directly without converting them.
+
+Resolution:
+  Use the mobaxterm tools section to convert the .ppk format into the .pem format and save it. Provide the path in your config file as below
+
+  Host 34.0.159.74
+    HostName 34.0.159.74
+    User rsa-key-20250911
+    IdentityFile "C:\Users\asif7\AppData\Roaming\MobaXterm\slash\bin\gcp-cloud-ubuntu-1st-private.key.pem"
+
+
+More info on public and private keys:
+
+Key Placement:
+Key Type	        Client Machine	                                  Server Machine
+Public Key	          No	                                        Yes, must be placed in the ~/.ssh/authorized_keys file.
+Private Key	      Yes, must be stored on your local machine.	          No
+
+Export to Sheets
+The public key is the one that gets installed on the server. It's the key you upload to a cloud provider's metadata or paste into the authorized_keys file of a user's home directory.
+
+The private key is the one that stays on your client machine (your laptop). This is the key that must be kept secure and private.
+
+The .pem or .ppk file is your private key. The corresponding public key is typically a .pub file. PuTTY's key generator can create both .ppk and .pub files from a .pem file.
